@@ -1,5 +1,6 @@
 import { useState, useEffect } from 'react'
 import { products } from './productsData'
+import logoImg from './assets/Valsii Official LOGO.png'
 import './App.css'
 
 function App() {
@@ -31,7 +32,10 @@ function App() {
   return (
     <div className="app-container">
       <header className="main-header">
-        <h1 className="brand-title">VALSII</h1>
+        <h1 className="brand-title">
+          <img src={logoImg} alt="Valsii Logo" className="brand-logo" />
+          VALSII
+        </h1>
         <p className="brand-subtitle">Traditional Products of Tamil Nadu</p>
       </header>
 
