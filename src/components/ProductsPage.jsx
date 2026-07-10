@@ -22,47 +22,9 @@ import {
   X, 
   FileDown,
   ArrowRight,
-  Bookmark
+  Bookmark,
+  ImagePlus
 } from 'lucide-react'
-
-// Helper to assign a clean, high-quality, professional organic agriculture image
-const getProductImage = (product) => {
-  const id = product.id;
-  const images = [
-    // 0: Golden grain field close-up
-    'https://images.unsplash.com/photo-1574323347407-f5e1ad6d020b?q=80&w=600&auto=format&fit=crop',
-    // 1: Organic brown rice grains in burlap
-    'https://images.unsplash.com/photo-1596547609652-9cf5d8d76921?q=80&w=600&auto=format&fit=crop',
-    // 2: Golden paddy fields harvest
-    'https://images.unsplash.com/photo-1536304997881-a372c179924b?q=80&w=600&auto=format&fit=crop',
-    // 3: Various organic pulses/lentils in wooden bowls
-    'https://images.unsplash.com/photo-1551248429-40975aa4de74?q=80&w=600&auto=format&fit=crop',
-    // 4: Heap of mixed organic grains/seeds
-    'https://images.unsplash.com/photo-1608797178974-15b35a61d121?q=80&w=600&auto=format&fit=crop',
-    // 5: Small grain harvest/millet raw close-up
-    'https://images.unsplash.com/photo-1615485290382-441e4d049cb5?q=80&w=600&auto=format&fit=crop',
-    // 6: Grains in wooden scoop
-    'https://images.unsplash.com/photo-1586201375761-83865001e31c?q=80&w=600&auto=format&fit=crop'
-  ];
-
-  const category = (product.category || '').toLowerCase();
-  const name = (product.nameEnglish || '').toLowerCase();
-
-  if (name.includes('bean') || category.includes('pulse') || category.includes('legume')) {
-    return images[3]; // pulses
-  }
-  if (name.includes('millet') || category.includes('millet')) {
-    return id % 2 === 0 ? images[5] : images[6]; // millet variants
-  }
-  if (name.includes('samba') || name.includes('rice') || category.includes('rice')) {
-    if (name.includes('golden') || name.includes('thanga') || name.includes('paddy')) {
-      return images[2]; // golden paddy/harvest
-    }
-    return images[1]; // brown rice/grains
-  }
-  
-  return images[id % images.length];
-}
 
 // Framer motion variants for stagger listing
 const containerVariants = {
@@ -288,7 +250,6 @@ export function ProductsPage() {
           >
             {filteredProducts.map((product) => {
               const hasScientificName = !!product.scientificName;
-              const productImg = getProductImage(product);
               
               return (
                 <motion.div 
@@ -302,15 +263,15 @@ export function ProductsPage() {
                     onClick={() => setSelectedProduct(product)}
                   >
                     {/* Clean Product Banner Image */}
-                    <div className="h-48 w-full overflow-hidden relative bg-brand-cream/50 border-b border-gray-100">
-                      <img 
-                        src={productImg} 
-                        alt={product.nameEnglish} 
-                        className="object-cover w-full h-full transition-transform duration-500 group-hover:scale-105"
-                        loading="lazy"
-                      />
+                    <div className="h-48 w-full overflow-hidden relative bg-brand-cream/50 border-b border-gray-100 flex items-center justify-center">
+                      <div className="flex flex-col items-center justify-center gap-2 text-brand-forest/70">
+                        <div className="rounded-full border-2 border-dashed border-brand-forest/40 bg-white/70 p-4">
+                          <ImagePlus className="h-7 w-7" />
+                        </div>
+                        <span className="text-sm font-semibold">Add image</span>
+                      </div>
                       {/* Transparent dark gradient vignette for readable text */}
-                      <div className="absolute inset-0 bg-gradient-to-t from-black/50 via-black/10 to-transparent" />
+                      <div className="absolute inset-0 bg-gradient-to-t from-black/0 via-black/0 to-transparent" />
                       
                       {/* Overlay Catalog Number */}
                       <div className="absolute top-4 left-4 bg-white/95 backdrop-blur-xs text-brand-forest font-bold text-xs px-2.5 py-1 rounded-lg shadow-xs flex items-center gap-1 font-mono">
@@ -386,12 +347,13 @@ export function ProductsPage() {
         {selectedProduct && (
           <div className="space-y-6">
             {/* Banner top for drawer */}
-            <div className="h-56 w-full -mx-6 md:-mx-8 -mt-6 md:-mt-8 mb-6 relative overflow-hidden bg-brand-cream border-b border-gray-100">
-              <img 
-                src={getProductImage(selectedProduct)} 
-                alt={selectedProduct.nameEnglish} 
-                className="w-full h-full object-cover"
-              />
+            <div className="h-56 w-full -mx-6 md:-mx-8 -mt-6 md:-mt-8 mb-6 relative overflow-hidden bg-brand-cream border-b border-gray-100 flex items-center justify-center">
+              <div className="flex flex-col items-center justify-center gap-3 text-brand-forest/70">
+                <div className="rounded-full border-2 border-dashed border-brand-forest/40 bg-white/80 p-5">
+                  <ImagePlus className="h-8 w-8" />
+                </div>
+                <p className="text-sm font-semibold">No image available</p>
+              </div>
               <div className="absolute inset-0 bg-gradient-to-t from-[#fafaf6] via-[#fafaf6]/20 to-black/10" />
             </div>
 
