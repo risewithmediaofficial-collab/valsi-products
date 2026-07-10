@@ -44,15 +44,27 @@ function App() {
           {products.map((product) => {
             const displayName = `${product.nameTamil} (${product.nameEnglish}${product.scientificName ? ' / ' + product.scientificName : ''})`
             return (
-              <button
-                key={product.id}
-                onClick={() => setSelectedProduct(product)}
-                className="product-link-btn"
-                aria-label={`View details for ${product.nameEnglish}`}
-              >
-                <span className="product-number">{(product.id < 10 ? '0' : '') + product.id}</span>
-                <span className="product-display-name">{displayName}</span>
-              </button>
+              <div key={product.id} className="product-item">
+                <button
+                  onClick={() => setSelectedProduct(product)}
+                  className="product-link-btn"
+                  aria-label={`View details for ${product.nameEnglish}`}
+                >
+                  <span className="product-number">{(product.id < 10 ? '0' : '') + product.id}</span>
+                  <span className="product-display-name">{displayName}</span>
+                </button>
+                {product.document && (
+                  <a
+                    className="product-download-btn"
+                    href={encodeURI(`/${product.document}`)}
+                    download={product.document}
+                    onClick={(event) => event.stopPropagation()}
+                    aria-label={`Download document for ${product.nameEnglish}`}
+                  >
+                    Download
+                  </a>
+                )}
+              </div>
             )
           })}
         </div>
@@ -166,6 +178,32 @@ function App() {
                         </span>
                       ))}
                     </div>
+                  </section>
+                )}
+
+                {selectedProduct.document && (
+                  <section className="detail-section document-section">
+                    <h3>Product Document</h3>
+                    <div className="document-actions">
+                      <a
+                        className="document-link document-view"
+                        href={encodeURI(`/${selectedProduct.document}`)}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                      >
+                        View Document
+                      </a>
+                      <a
+                        className="document-link document-download"
+                        href={encodeURI(`/${selectedProduct.document}`)}
+                        download={selectedProduct.document}
+                      >
+                        Download DOCX
+                      </a>
+                    </div>
+                    <p className="document-help">
+                      Open or download the product brochure file from the public folder.
+                    </p>
                   </section>
                 )}
 

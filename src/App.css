@@ -50,7 +50,36 @@
   display: grid;
   grid-template-columns: repeat(2, 1fr);
   column-gap: 3rem;
-  row-gap: 0.5rem;
+  row-gap: 1rem;
+}
+
+.product-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.product-download-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0.65rem 1rem;
+  border-radius: 999px;
+  border: 1px solid var(--text-primary);
+  color: var(--text-primary);
+  background: transparent;
+  font-family: var(--font-sans);
+  font-size: 0.8rem;
+  font-weight: 700;
+  text-decoration: none;
+  transition: all 0.2s ease;
+  white-space: nowrap;
+}
+
+.product-download-btn:hover {
+  background-color: var(--text-primary);
+  color: var(--bg-color);
 }
 
 /* Minimalist Link-style Button */
@@ -298,6 +327,50 @@
   border: 1px solid var(--border-color);
   padding: 0.35rem 0.85rem;
   border-radius: 4px;
+}
+
+.document-section .document-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  align-items: center;
+  margin-top: 0.75rem;
+}
+
+.document-link {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0.85rem 1.25rem;
+  border-radius: 999px;
+  border: 1px solid var(--text-primary);
+  color: var(--text-primary);
+  font-family: var(--font-sans);
+  font-size: 0.9rem;
+  font-weight: 600;
+  text-decoration: none;
+  transition: all 0.2s ease;
+}
+
+.document-link:hover {
+  background-color: var(--text-primary);
+  color: var(--bg-color);
+}
+
+.document-link.document-download {
+  border-color: var(--text-secondary);
+  color: var(--text-secondary);
+}
+
+.document-link.document-download:hover {
+  background-color: var(--text-secondary);
+  color: var(--bg-color);
+}
+
+.document-help {
+  margin-top: 0.75rem;
+  color: var(--text-tertiary);
+  font-size: 0.9rem;
 }
 
 /* Tagline layout styling */
