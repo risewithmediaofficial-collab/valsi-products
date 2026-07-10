@@ -5,6 +5,27 @@ import './App.css'
 
 function App() {
   const [selectedProduct, setSelectedProduct] = useState(null)
+  const [searchQuery, setSearchQuery] = useState('')
+  const [docHtml, setDocHtml] = useState('')
+  const [docLoading, setDocLoading] = useState(false)
+  const [docError, setDocError] = useState(null)
+
+  const filteredProducts = products.filter((product) => {
+    const query = searchQuery.trim().toLowerCase()
+    if (!query) return true
+
+    const searchableText = [
+      product.nameTamil,
+      product.nameEnglish,
+      product.scientificName,
+      product.category,
+    ]
+      .filter(Boolean)
+      .join(' ')
+      .toLowerCase()
+
+    return searchableText.includes(query)
+  })
 
   // Close details panel on Escape key press
   useEffect(() => {
@@ -29,6 +50,73 @@ function App() {
     }
   }, [selectedProduct])
 
+  // Load DOCX content for selected product and convert to HTML (browser)
+  useEffect(() => {
+    let ac = new AbortController()
+    let cancelled = false
+
+    // Clear previous preview asynchronously to avoid synchronous setState in effect
+    if (!selectedProduct || !selectedProduct.document) {
+      Promise.resolve().then(() => {
+        if (!cancelled) {
+          setDocHtml('')
+          setDocError(null)
+          setDocLoading(false)
+        }
+      })
+      return () => {
+        cancelled = true
+        ac.abort()
+      }
+    }
+
+    const loadDoc = async () => {
+      if (cancelled) return
+      setDocHtml('')
+      setDocError(null)
+      setDocLoading(true)
+      try {
+        // dynamic import to avoid bundling unless used
+        let mammoth
+        try {
+          const mammothModule = await import('mammoth')
+          mammoth = mammothModule.default || mammothModule
+        } catch (impErr) {
+          // If the package isn't installed, fall back to loading the browser bundle from CDN
+          if (typeof window !== 'undefined' && !window.mammoth) {
+            await new Promise((resolve, reject) => {
+              const s = document.createElement('script')
+              s.src = 'https://unpkg.com/mammoth@1.7.1/mammoth.browser.min.js'
+              s.async = true
+              s.onload = () => resolve()
+              s.onerror = () => reject(new Error('Failed to load mammoth from CDN'))
+              document.head.appendChild(s)
+            })
+          }
+          mammoth = (typeof window !== 'undefined' && window.mammoth) || null
+          if (!mammoth) throw impErr
+        }
+
+        const resp = await fetch(`/${selectedProduct.document}`, { signal: ac.signal })
+        const buffer = await resp.arrayBuffer()
+        const result = await mammoth.convertToHtml({ arrayBuffer: buffer })
+        if (!cancelled) setDocHtml(result.value || '')
+      } catch (err) {
+        if (err.name === 'AbortError') return
+        if (!cancelled) setDocError('Failed to load document')
+      } finally {
+        if (!cancelled) setDocLoading(false)
+      }
+    }
+
+    loadDoc()
+
+    return () => {
+      cancelled = true
+      ac.abort()
+    }
+  }, [selectedProduct])
+
   return (
     <div className="app-container">
       <header className="main-header">
@@ -40,34 +128,60 @@ function App() {
       </header>
 
       <main className="home-content">
-        <div className="products-grid">
-          {products.map((product) => {
-            const displayName = `${product.nameTamil} (${product.nameEnglish}${product.scientificName ? ' / ' + product.scientificName : ''})`
-            return (
-              <div key={product.id} className="product-item">
-                <button
-                  onClick={() => setSelectedProduct(product)}
-                  className="product-link-btn"
-                  aria-label={`View details for ${product.nameEnglish}`}
-                >
-                  <span className="product-number">{(product.id < 10 ? '0' : '') + product.id}</span>
-                  <span className="product-display-name">{displayName}</span>
-                </button>
-                {product.document && (
-                  <a
-                    className="product-download-btn"
-                    href={encodeURI(`/${product.document}`)}
-                    download={product.document}
-                    onClick={(event) => event.stopPropagation()}
-                    aria-label={`Download document for ${product.nameEnglish}`}
-                  >
-                    Download
-                  </a>
-                )}
-              </div>
-            )
-          })}
+        <div className="products-topbar">
+          <div className="products-info">
+            <p className="products-count">
+              Showing {filteredProducts.length} of {products.length} products
+            </p>
+            <p className="products-subtitle">Search by Tamil name, English name, scientific name or category.</p>
+          </div>
+          <label className="search-field">
+            <span className="sr-only">Search products</span>
+            <input
+              type="search"
+              placeholder="Search products, categories, or names"
+              value={searchQuery}
+              onChange={(event) => setSearchQuery(event.target.value)}
+              className="search-input"
+              aria-label="Search products"
+            />
+          </label>
         </div>
+
+        {filteredProducts.length === 0 ? (
+          <div className="empty-state">
+            No products match your search. Try a different name or keyword.
+          </div>
+        ) : (
+          <div className="products-grid">
+            {filteredProducts.map((product) => {
+              const displayName = `${product.nameTamil} (${product.nameEnglish}${product.scientificName ? ' / ' + product.scientificName : ''})`
+              return (
+                <div key={product.id} className="product-item">
+                  <button
+                    onClick={() => setSelectedProduct(product)}
+                    className="product-link-btn"
+                    aria-label={`View details for ${product.nameEnglish}`}
+                  >
+                    <span className="product-number">{(product.id < 10 ? '0' : '') + product.id}</span>
+                    <span className="product-display-name">{displayName}</span>
+                  </button>
+                  {product.document && (
+                    <a
+                      className="product-download-btn"
+                      href={encodeURI(`/${product.document}`)}
+                      download={product.document}
+                      onClick={(event) => event.stopPropagation()}
+                      aria-label={`Download document for ${product.nameEnglish}`}
+                    >
+                      Download
+                    </a>
+                  )}
+                </div>
+              )
+            })}
+          </div>
+        )}
       </main>
 
       {/* Product Details Slide-over Drawer / Modal */}
@@ -204,6 +318,21 @@ function App() {
                     <p className="document-help">
                       Open or download the product brochure file from the public folder.
                     </p>
+
+                    <div className="document-preview-area">
+                      {docLoading ? (
+                        <div className="doc-loading">Loading preview…</div>
+                      ) : docError ? (
+                        <div className="doc-error">{docError}</div>
+                      ) : docHtml ? (
+                        <div
+                          className="document-preview"
+                          dangerouslySetInnerHTML={{ __html: docHtml }}
+                        />
+                      ) : (
+                        <div className="doc-empty">No preview available</div>
+                      )}
+                    </div>
                   </section>
                 )}
 
